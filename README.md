@@ -42,3 +42,5 @@ Application source is in `src/`. Tests are in `test/`. Dune writes intermediate 
 The first version of this program is one Caml Light file. I wrote it at university long ago, and this repository keeps it unchanged in `docs/bici-O-matic.ml`. `docs/original.md` tells the story.
 
 `src/model.ml` owns customers, operations, validation, and derived counts. `src/storage.ml` reads and writes the existing text format. `src/ui.ml` owns graphics widgets. `src/app.ml` connects forms to domain operations. `src/clock.ml` supplies the local date. `src/main.ml` connects the modules and starts the GUI.
+
+Every layer returns failures as values. The domain, storage, and application layers do not raise; the only program-ending failure is the load error in `src/main.ml`, which reports on stderr and exits with status 1. GitHub Actions runs `make check` on every push.

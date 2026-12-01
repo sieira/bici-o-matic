@@ -22,3 +22,12 @@
 - [x] Clean up temporary save files when a save fails.
 - [x] Table-test the pattern matcher.
 - [x] Add a `make check` target and a reproducible opam file.
+- [x] Sort every grid column by its parsed kind: whole numbers, amounts, calendar dates, and text.
+- [x] Accept only digit runs as form integers; reject hexadecimal and underscored forms.
+- [x] Delete every exception; return options and results instead.
+- [x] Delete the non-atomic channel writer; keep one atomic writer.
+- [x] Tolerate CRLF line endings in saved files.
+- [x] Prove the atomic save with a test that makes the directory unwritable.
+- [x] Property-test the saved round trips with a dependency-free generator.
+- [x] Show the save failure once in the delete dialog and ignore control keys when typing.
+- [x] Run `make check` on every push with GitHub Actions.
