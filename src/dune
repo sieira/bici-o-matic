@@ -1,0 +1,27 @@
+(library
+ (name bici_domain)
+ (wrapped false)
+ (modules utils model))
+
+(library
+ (name bici_storage)
+ (wrapped false)
+ (modules storage)
+ (libraries bici_domain))
+
+(library
+ (name bici_ui)
+ (wrapped false)
+ (modules ui app)
+ (libraries bici_domain graphics))
+
+(library
+ (name bici_clock)
+ (wrapped false)
+ (modules clock)
+ (libraries unix bici_domain))
+
+(executable
+ (name main)
+ (modules main)
+ (libraries bici_domain bici_storage bici_ui bici_clock graphics))

@@ -1,0 +1,15 @@
+# Dune build artifacts and the build/ symlink it creates.
+_build/
+/build/
+
+# The shipped executable from make dist.
+/dist/
+
+# Temporary files from the atomic save.
+*.tmp
+
+# Data files the GUI writes in its working directory.
+/Customers.txt
+/Operations.txt
+
+.DS_Store

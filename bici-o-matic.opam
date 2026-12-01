@@ -1,0 +1,10 @@
+opam-version: "2.0"
+synopsis: "Bici-O-Matic tracks the customers and the operations of a bike shop"
+depends: [
+  "ocaml" {>= "5.0"}
+  "dune" {>= "3.20"}
+  "graphics"
+]
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]

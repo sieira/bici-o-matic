@@ -1,0 +1,24 @@
+# Bici-O-Matic work list
+
+- [x] Keep the home-directory Caml Light source unchanged. Work in `sandbox/bici-O-matic/`.
+- [x] Use English code identifiers, interface text, field labels, saved operation types, and data file names.
+- [x] Old Spanish data files fail to load with a clear error; the reader accepts only English type values.
+- [x] Split the code into domain, storage, interface, application, clock, and entry-point modules.
+- [x] Migrate the sandbox source to OCaml. Use Dune for the build and tests.
+- [x] Put application source in `src/` and tests in `test/`. Put Dune output in `build/` and the executable copy in `dist/`.
+- [x] Run `make lint`, `make test`, and `make build` with the `bici-o-matic` opam switch.
+- [x] Use the local date in `DD/MM/YYYY` format. Keep the date function injectable for tests.
+- [x] Calculate customer operation counts from operations. Keep the existing count columns in saved files.
+- [x] Hide customer and operation tuples in `model.mli`. Validate new and loaded values.
+- [x] Reject bad saved records with the file name and line number. Do not write to the files after a load error.
+- [x] Test customer creation, rental, sale, repair, save, reload, edit, and deletion on an isolated X server.
+- [x] Reject text values that would corrupt the `$%$` file format.
+- [x] Run a final clean Dune build, all tests, and the isolated GUI workflow after the final changes.
+- [x] Give every module an explicit interface.
+- [x] Encode the operation kind and its two numbers as one variant.
+- [x] Validate dates as a type with month lengths and leap years.
+- [x] Save after every commit; a failed save leaves the data unchanged.
+- [x] Parse form numbers with the `_opt` variants and reject instead of raising.
+- [x] Clean up temporary save files when a save fails.
+- [x] Table-test the pattern matcher.
+- [x] Add a `make check` target and a reproducible opam file.

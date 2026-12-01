@@ -1,0 +1,19 @@
+(test
+ (name test_model)
+ (modules test_model)
+ (libraries bici_domain bici_storage))
+
+(test
+ (name test_app)
+ (modules test_app)
+ (libraries bici_domain bici_ui graphics))
+
+(test
+ (name test_clock)
+ (modules test_clock)
+ (libraries bici_clock unix))
+
+(test
+ (name test_utils)
+ (modules test_utils)
+ (libraries bici_domain))
