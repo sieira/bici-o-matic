@@ -58,6 +58,22 @@ let () =
       ("pattern \"" ^ pattern ^ "\" must " ^
        (if accepted then "" else "not ") ^ "accept \"" ^ text ^ "\""))
     regex_cases;
+  let amount_grid rows = {title="Operations"; columns=["amount"]; rows} in
+  check ((sort_grid_rows (amount_grid [["15."];["9.5"]], "amount", true)).rows = [["9.5"];["15."]])
+    "amounts sort numerically";
+  check ((sort_grid_rows (amount_grid [["15."];["9.5"]], "amount", false)).rows = [["15."];["9.5"]])
+    "amounts sort descending";
+  let date_grid rows = {title="Operations"; columns=["date"]; rows} in
+  check ((sort_grid_rows (date_grid [["01/12/2026"];["27/11/2026"]], "date", true)).rows
+         = [["27/11/2026"];["01/12/2026"]])
+    "dates sort by calendar";
+  check ((sort_grid_rows ({title="Customers"; columns=["name"]; rows=[["Zoe"];["Amy"]]}, "name", true)).rows
+         = [["Amy"];["Zoe"]])
+    "text sorts as text";
+  check ((grid_of_operation_list [sale]).rows
+         = [["1";"1";"Sale";"04/05/2026";"1";"15.0"]])
+    "operation rows show the amount with a fraction";
+
   let rows = List.init 2000 (fun index -> [string_of_int (index + 1)]) in
   let large_grid = {title="Customers"; columns=["id"]; rows} in
   check ((sort_grid_rows (large_grid, "id", true)).rows = rows)

@@ -1,5 +1,14 @@
 exception Index_out_of_bounds of unit;;
 
+(*
+	Format one amount for display and for the saved files: the decimal
+	form string_of_float produces, with a zero fraction when the text
+	would end in a bare point.
+*)
+let float_to_wire value =
+	let text = string_of_float value in
+	if String.ends_with ~suffix:"." text then text ^ "0" else text;;
+
 (* Return the sublist of the given list that starts at the given index
 	and has the given length. *)
 let sub_list start length items =

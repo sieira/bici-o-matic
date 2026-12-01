@@ -2,6 +2,11 @@
 
 exception Index_out_of_bounds of unit
 
+(* Format one amount for display and for the saved files: the decimal
+	form string_of_float produces, with a zero fraction when the text
+	would end in a bare point. *)
+val float_to_wire : float -> string
+
 (* Return the sublist of the given list that starts at the given index
 	and has the given length. *)
 val sub_list : int -> int -> 'a list -> 'a list

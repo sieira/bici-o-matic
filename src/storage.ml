@@ -67,10 +67,6 @@ let operation_kind_of_string (label,quantity,amount) =
 	|"Repair" -> Ok (Repair (quantity,amount))
 	|id -> Error ("unknown operation type " ^ id);;
 
-let float_to_wire value =
-	let text = string_of_float value in
-	if String.ends_with ~suffix:"." text then text ^ "0" else text;;
-
 let string_of_operation operation =
 	let quantity,amount = operation_detail operation in
 	String.concat "$%$" [
@@ -79,7 +75,7 @@ let string_of_operation operation =
 		string_of_operation_kind operation.kind;
 		string_of_date operation.date;
 		string_of_int quantity;
-		float_to_wire amount;
+		Utils.float_to_wire amount;
 	];;
 
 let operation_of_string line =

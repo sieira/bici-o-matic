@@ -390,7 +390,7 @@ let grid_row_of_operation (operation:operation) = [
 		operation_kind_label operation.kind;
 		string_of_date operation.date;
 		string_of_int (fst (operation_detail operation));
-		string_of_float (snd (operation_detail operation))
+		float_to_wire (snd (operation_detail operation))
 	];;
 
 type grid = {title: string; columns: string list; rows: grid_row list};;
@@ -405,20 +405,58 @@ let grid_of_operation_list (operations:operation list) =
 	 columns=["code";"customer";"type";"date";"detail 1";"detail 2"];
 	 rows=List.map grid_row_of_operation operations};;
 
-let get_cell_of_row (id,cells,columns) =
-	match List.assoc_opt id (List.combine columns cells) with
-	| Some cell -> cell
-	| None -> raise (Id_not_found id);;
+(*
+	The sort key of one cell: whole numbers compare numerically, amounts
+	compare by value, calendar dates compare year first, and other text
+	compares as text.
+*)
+type sort_key =
+	|Number of int
+	|Amount of float
+	|Calendar of int*int*int
+	|Text of string;;
 
+(* Parse one cell into its sort key; unknown shapes compare as text. *)
+let sort_key_of_cell cell =
+	match int_of_string_opt cell with
+	| Some value -> Number value
+	| None ->
+		(match float_of_string_opt cell with
+		| Some value -> Amount value
+		| None ->
+			(match String.split_on_char '/' cell with
+			| [day;month;year] ->
+				(match int_of_string_opt day,int_of_string_opt month,int_of_string_opt year with
+				| Some day,Some month,Some year -> Calendar (year,month,day)
+				| _ -> Text cell)
+			| _ -> Text cell));;
+
+(* Order two keys of the same kind; mixed kinds order by kind rank. *)
+let compare_sort_key left right =
+	let rank = function
+		|Number _ -> 0
+		|Amount _ -> 1
+		|Calendar _ -> 2
+		|Text _ -> 3
+	in
+	match left,right with
+	|Number left_value,Number right_value -> compare left_value right_value
+	|Amount left_value,Amount right_value -> compare left_value right_value
+	|Calendar (left_year,left_month,left_day),Calendar (right_year,right_month,right_day) ->
+		compare (left_year,left_month,left_day) (right_year,right_month,right_day)
+	|Text left_value,Text right_value -> compare left_value right_value
+	|_,_ -> compare (rank left) (rank right);;
+
+(* Sort the rows by one column's cells; every cell is parsed once. *)
 let sort_grid_rows (({title;columns;rows}:grid),column_id,ascending) =
 	let sign = if ascending then 1 else -1 in
-	let compare_rows row1 row2 =
-		let cell1 = get_cell_of_row (column_id,row1,columns) in
-		let cell2 = get_cell_of_row (column_id,row2,columns) in
-		sign * (try compare (int_of_string cell1) (int_of_string cell2)
-			with Failure _ -> compare cell1 cell2)
-	in
-	{title;columns;rows=List.sort compare_rows rows};;
+	let key_of_row row =
+		match List.assoc_opt column_id (List.combine columns row) with
+		| Some cell -> sort_key_of_cell cell
+		| None -> Text "" in
+	{title;columns;rows=List.map snd
+		(List.sort (fun (left,_) (right,_) -> sign * compare_sort_key left right)
+			(List.map (fun row -> (key_of_row row,row)) rows))};;
 
 (* Return the same grid with only the requested page's rows (10 rows per page). *)
 let page_grid ({title;columns;rows}:grid) pageno =
