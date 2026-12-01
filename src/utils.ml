@@ -1,5 +1,10 @@
 exception Index_out_of_bounds of unit;;
 
+(* Whether the string is a non-empty run of decimal digits. *)
+let is_digits text =
+	String.length text > 0 &&
+	String.for_all (fun character -> character >= '0' && character <= '9') text;;
+
 (*
 	Format one amount for display and for the saved files: the decimal
 	form string_of_float produces, with a zero fraction when the text

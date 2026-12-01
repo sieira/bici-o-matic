@@ -202,12 +202,14 @@ let textbox_with_right_width (textbox:textbox) =
 let validate_textbox (textbox:textbox) =
 	match textbox.validation with
 	| {kind="int"; min; max; regex=_} ->
-		begin
-			try
-				let integer = int_of_string textbox.text in
+		(* Only a run of digits reaches the number check. Without this
+			check, OCaml's int_of_string accepts forms like "0x10" and "1_000". *)
+		if is_digits textbox.text then
+			match int_of_string_opt textbox.text with
+			| Some integer ->
 				integer >= int_of_float min && (max = unbounded || integer <= int_of_float max)
-			with Failure _ -> false
-		end
+			| None -> false
+		else false
 	| {kind="float"; min; max; regex=_} ->
 		begin
 			try

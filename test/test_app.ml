@@ -85,6 +85,12 @@ let () =
   check (validate_textbox {name="amount";position=(0,0);size=(1,1);text="25.0";editable=true;validation={kind="float";min=0.0;max=unbounded;regex=""}}) "valid decimal amount";
   check (not (validate_textbox {name="amount";position=(0,0);size=(1,1);text="0x1.5";editable=true;validation={kind="float";min=0.0;max=unbounded;regex=""}}))
     "float validation rejects exotic integer forms";
+  check (validate_textbox {name="age";position=(0,0);size=(1,1);text="42";editable=true;validation={kind="int";min=0.0;max=150.0;regex="#*"}})
+    "integer digits validate";
+  check (not (validate_textbox {name="age";position=(0,0);size=(1,1);text="0x10";editable=true;validation={kind="int";min=0.0;max=150.0;regex="#*"}}))
+    "integer validation rejects hexadecimal";
+  check (not (validate_textbox {name="age";position=(0,0);size=(1,1);text="1_000";editable=true;validation={kind="int";min=0.0;max=150.0;regex="#*"}}))
+    "integer validation rejects underscored digits";
   check (validate_textbox {name="phone";position=(0,0);size=(1,1);text="123456789";editable=true;validation={kind="string";min=9.0;max=20.0;regex="#*"}})
     "phone regex accepts digits";
   check (not (validate_textbox {name="phone";position=(0,0);size=(1,1);text="123A6789";editable=true;validation={kind="string";min=9.0;max=20.0;regex="#*"}}))
@@ -121,6 +127,10 @@ let () =
   let nan_fields = [textbox "customer" "abc"; textbox "days" "3"; textbox "amount" "25.0"] in
   check (commit_new_rental_form save date (nan_fields,data) = Error "customer must be a number")
     "a non-numeric field rejects the commit instead of crashing";
+
+  let hex_fields = [textbox "customer" "0x10"; textbox "days" "3"; textbox "amount" "25.0"] in
+  check (commit_new_rental_form save date (hex_fields,data) = Error "customer must be a number")
+    "commit rejects hexadecimal input instead of reading it as a number";
 
   check (commit_new_rental_form broken_save date (rental_fields,data) = Error "could not save: disk full")
     "a failed save leaves the data unchanged";

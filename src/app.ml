@@ -51,11 +51,16 @@ let run_operation_grid save data =
 		data in
 	Continue data';;
 
-(* Read one number field; reject instead of raising when the text is not a number. *)
+(* Read one number field; reject instead of raising when the text is not
+	a run of digits. Without this check, OCaml's int_of_string accepts
+	forms like "0x10" and "1_000". *)
 let int_field id textboxes =
-	match int_of_string_opt (textbox_by_id(id,textboxes)).text with
-	| Some value -> Ok value
-	| None -> Error (id ^ " must be a number");;
+	let text = (textbox_by_id(id,textboxes)).text in
+	if not (Utils.is_digits text) then Error (id ^ " must be a number")
+	else
+		(match int_of_string_opt text with
+		| Some value -> Ok value
+		| None -> Error (id ^ " must be a number"));;
 
 let float_field id textboxes =
 	match float_of_string_opt (textbox_by_id(id,textboxes)).text with
