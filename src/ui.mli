@@ -5,8 +5,6 @@
 
 open Model
 
-exception Id_not_found of string
-
 val affirmative_key : char
 val negative_key : char
 
@@ -39,7 +37,8 @@ type textbox = {
 (* Builds a standard empty textbox at the given row offset from the bottom. *)
 val form_textbox : string -> int -> bool -> validation -> textbox
 val validate_textbox : textbox -> bool
-val textbox_by_id : string * textbox list -> textbox
+(* The textbox with the given name, or None when no textbox has it. *)
+val textbox_by_id : string * textbox list -> textbox option
 
 type form = {
   textboxes: textbox list;

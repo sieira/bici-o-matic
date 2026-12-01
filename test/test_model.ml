@@ -115,7 +115,12 @@ let saved_data = make_program_data [first_customer;second_customer] [sale;rental
 check (string_of_customer (unsome (get_customer_by_code (saved_data.customers,1)))
   = "1$%$Ana$%$Lopez$%$30$%$Main St$%$123456789$%$1$%$1$%$0")
   "customer record keeps the existing saved columns and derived counts";;
-save_data (open_out "customers.txt",open_out "operations.txt",saved_data);;
+let write_file path contents =
+  let file = open_out path in output_string file contents; close_out file;;
+write_file "customers.txt" (String.concat ""
+  (List.map (fun customer -> string_of_customer customer ^ "\n") saved_data.customers));;
+write_file "operations.txt" (String.concat ""
+  (List.map (fun operation -> string_of_operation operation ^ "\n") saved_data.operations));;
 check (load_data ("customers.txt","operations.txt") = Ok saved_data) "file storage round trip";;
 check (save_program_data saved_data = Ok ()) "program save writes both files";;
 
@@ -152,9 +157,6 @@ let normalized = unok (load_data ("stale-customers.txt","stale-operations.txt"))
 check (count_operations_of_customer (unsome (get_customer_by_code (normalized.customers,1)),normalized.operations) = {sales = 1; rentals = 1; repairs = 0}) "operation counts from records";;
 check ((unsome (get_customer_by_code (normalized.customers,1))).sale_count = 1) "ignore stale stored sale count";;
 check ((unsome (get_customer_by_code (normalized.customers,1))).rental_count = 1) "ignore stale stored rental count";;
-
-let write_file path contents =
-  let file = open_out path in output_string file contents; close_out file;;
 
 let read_file path =
   let file = open_in path in

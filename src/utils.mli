@@ -1,7 +1,5 @@
 (* Small list and string helpers shared by the modules. *)
 
-exception Index_out_of_bounds of unit
-
 (* Whether the string is a non-empty run of decimal digits. *)
 val is_digits : string -> bool
 
@@ -13,9 +11,6 @@ val float_to_wire : float -> string
 (* Return the sublist of the given list that starts at the given index
 	and has the given length. *)
 val sub_list : int -> int -> 'a list -> 'a list
-
-(* Return the element at the given index. *)
-val nth : 'a list -> int -> 'a
 
 (* Return the string without its first n characters. *)
 val drop : int -> string -> string

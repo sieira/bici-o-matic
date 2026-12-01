@@ -1,5 +1,3 @@
-exception Index_out_of_bounds of unit;;
-
 (* Whether the string is a non-empty run of decimal digits. *)
 let is_digits text =
 	String.length text > 0 &&
@@ -18,12 +16,6 @@ let float_to_wire value =
 	and has the given length. *)
 let sub_list start length items =
 	List.filteri (fun index _ -> index >= start && index < start + length) items;;
-
-(* Return the element at the given index. *)
-let nth items index =
-	match List.nth_opt items index with
-	| Some item -> item
-	| None -> raise (Index_out_of_bounds ());;
 
 (* Return the string without its first n characters. *)
 let drop prefix_length text = String.sub text prefix_length (String.length text - prefix_length);;

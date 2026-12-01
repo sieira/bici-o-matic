@@ -51,11 +51,18 @@ let run_operation_grid save data =
 		data in
 	Continue data';;
 
+(* The text of one named textbox; reject instead of raising when the
+	form has no field with that name. *)
+let field_text id textboxes =
+	match textbox_by_id (id,textboxes) with
+	| Some box -> Ok box.text
+	| None -> Error ("missing field " ^ id);;
+
 (* Read one number field; reject instead of raising when the text is not
 	a run of digits. Without this check, OCaml's int_of_string accepts
 	forms like "0x10" and "1_000". *)
 let int_field id textboxes =
-	let text = (textbox_by_id(id,textboxes)).text in
+	let* text = field_text id textboxes in
 	if not (Utils.is_digits text) then Error (id ^ " must be a number")
 	else
 		(match int_of_string_opt text with
@@ -63,16 +70,17 @@ let int_field id textboxes =
 		| None -> Error (id ^ " must be a number"));;
 
 let float_field id textboxes =
-	match float_of_string_opt (textbox_by_id(id,textboxes)).text with
+	let* text = field_text id textboxes in
+	match float_of_string_opt text with
 	| Some value -> Ok value
 	| None -> Error (id ^ " must be a number");;
 
 (* Read the customer fields of a form, except the code. *)
 let customer_fields textboxlist =
-	let name = (textbox_by_id("name",textboxlist)).text in
-	let surname = (textbox_by_id("surname",textboxlist)).text in
-	let address = (textbox_by_id("address",textboxlist)).text in
-	let phone = (textbox_by_id("phone",textboxlist)).text in
+	let* name = field_text "name" textboxlist in
+	let* surname = field_text "surname" textboxlist in
+	let* address = field_text "address" textboxlist in
+	let* phone = field_text "phone" textboxlist in
 	let* age = int_field "age" textboxlist in
 	Ok (name,surname,age,address,phone);;
 

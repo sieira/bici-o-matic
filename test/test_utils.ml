@@ -3,11 +3,12 @@ open Utils
 let () =
   if sub_list 1 2 [1; 2; 3; 4] <> [2; 3] then
     failwith "sub_list must select the requested slice";
-  if nth ["first"; "second"] 1 <> "second" then
-    failwith "nth must return the value at the given index";
-  (match nth ["first"] 1 with
-  | exception Index_out_of_bounds () -> ()
-  | _ -> failwith "nth must keep the existing past-end exception");
+  if not (is_digits "0123") then
+    failwith "is_digits must accept a run of digits";
+  if is_digits "" || is_digits "0x10" || is_digits "1_0" || is_digits "12a" then
+    failwith "is_digits must reject empty and non-digit texts";
+  if float_to_wire 15.0 <> "15.0" || float_to_wire 9.5 <> "9.5" then
+    failwith "float_to_wire must give decimal text with a fraction";
   if utf8_to_latin1 "hola" <> "hola" then
     failwith "utf8_to_latin1 must keep ASCII unchanged";
   if utf8_to_latin1 "áéíóúñ"

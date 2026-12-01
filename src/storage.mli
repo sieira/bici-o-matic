@@ -21,9 +21,6 @@ val operation_kind_of_string : string * int * float -> (Model.operation_kind, st
 val string_of_operation : Model.operation -> string
 val operation_of_string : string -> (Model.operation, string) result
 
-(* Writes both channels, then closes them. *)
-val save_data : out_channel * out_channel * Model.program_data -> unit
-
 (* Reads both files and reports every error as "path:line: message". *)
 val load_data : string * string -> (Model.program_data, string) result
 

@@ -8,8 +8,6 @@ open Graphics;;
 *)
 let draw_string text = Graphics.draw_string (utf8_to_latin1 text);;
 
-exception Id_not_found of string;;
-
 
 (*
 	Report whether a string is accepted by a pattern.
@@ -211,21 +209,18 @@ let validate_textbox (textbox:textbox) =
 			| None -> false
 		else false
 	| {kind="float"; min; max; regex=_} ->
-		begin
-			try
-				(* Both sides of the decimal point must be plain digits. Without this
-					check, OCaml's int_of_string accepts forms like "0x1" and "1_000". *)
-				let dot_position = String.index textbox.text '.' in
-				let digits text =
-					String.length text > 0 &&
-					String.for_all (fun character -> character >= '0' && character <= '9') text in
-				if digits (String.sub textbox.text 0 dot_position)
-				&& digits (String.sub textbox.text (dot_position+1) (String.length textbox.text - dot_position - 1)) then
-					let value = float_of_string textbox.text in
-					value >= min && (max = unbounded || value <= max)
-				else false
-			with Not_found -> false | Failure _ -> false
-		end
+		(* Both sides of the decimal point must be plain digits. Without this
+			check, OCaml's float_of_string accepts forms like "0x1" and "1_000". *)
+		(match String.index_opt textbox.text '.' with
+		| None -> false
+		| Some dot_position ->
+			if is_digits (String.sub textbox.text 0 dot_position)
+			&& is_digits (String.sub textbox.text (dot_position+1)
+				(String.length textbox.text - dot_position - 1)) then
+				(match float_of_string_opt textbox.text with
+				| Some value -> value >= min && (max = unbounded || value <= max)
+				| None -> false)
+			else false)
 	| {kind="string"; min; max; regex} ->
 		if max = unbounded then
 			String.length textbox.text >= int_of_float min && matches_regex (textbox.text,regex)
@@ -288,10 +283,9 @@ type form = {
 	commit: textbox list * program_data -> (program_data, string) result;
 };;
 
+(* The textbox with the given name, or None when no textbox has it. *)
 let textbox_by_id ((id:string),(textboxes:textbox list)) =
-	match List.find_opt (fun textbox -> textbox.name = id) textboxes with
-	| Some textbox -> textbox
-	| None -> raise (Id_not_found id);;
+	List.find_opt (fun textbox -> textbox.name = id) textboxes;;
 
 let draw_form (form,selected) =
 	List.iteri (fun index textbox ->
@@ -497,12 +491,20 @@ type grid_result = Selected of int | Delete of int | Cancel;;
 
 let rec run_grid = function
 	(({title=_;columns;rows} as grid):grid),selected_row,selected_column,asc,page ->
-		let sorted_grid = sort_grid_rows(grid,nth columns (selected_column-1),asc) in
+		let column_id =
+			match List.nth_opt columns (selected_column-1) with
+			| Some column -> column
+			| None -> "" in
+		let sorted_grid = sort_grid_rows(grid,column_id,asc) in
 		let last_page = (List.length rows-1)/10 in
-		(* The first column of the selected row, when the row exists *)
+		(* The code in the first column of the selected row, when that row
+			exists and its code is a number. *)
 		let selected_id =
-			try Some (int_of_string (nth (nth sorted_grid.rows (selected_row-1+(page*10))) 0))
-			with Index_out_of_bounds () | Failure _ -> None in
+			Option.bind
+				(Option.bind
+					(List.nth_opt sorted_grid.rows (selected_row-1+(page*10)))
+					(fun row -> List.nth_opt row 0))
+				int_of_string_opt in
 		begin
 			clear_graph();
 			draw_grid_title grid;

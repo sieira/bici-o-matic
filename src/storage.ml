@@ -91,16 +91,6 @@ let operation_of_string line =
 		Ok operation
 	| _ -> Error "wrong number of fields";;
 
-(* Write both files, then close them. *)
-let save_data (customer_file,operation_file,data) =
-	let data = make_program_data data.customers data.operations in
-	List.iter (fun customer ->
-		output_string customer_file (string_of_customer customer ^ "\n")) data.customers;
-	List.iter (fun operation ->
-		output_string operation_file (string_of_operation operation ^ "\n")) data.operations;
-	close_out customer_file;
-	close_out operation_file;;
-
 let read_records path parse validate =
 	if not (Sys.file_exists path) then Ok []
 	else
