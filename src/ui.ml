@@ -327,7 +327,10 @@ let type_on_form (event,form,n) =
 				if String.length text <> 0 then
 					put_string_on_textbox(textbox,String.sub text 0 (String.length text-1))
 				else textbox
-			else put_string_on_textbox(textbox,text^(String.make 1 event.key)))
+			(* Ignore keys that do not type a visible character. *)
+			else if event.key >= ' ' && event.key < '\127' then
+				put_string_on_textbox(textbox,text^(String.make 1 event.key))
+			else textbox)
 		form n;;
 
 let validate_form form = List.for_all validate_textbox form.textboxes;;
