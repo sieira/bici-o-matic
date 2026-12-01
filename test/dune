@@ -1,7 +1,7 @@
 (test
  (name test_model)
  (modules test_model)
- (libraries bici_domain bici_storage))
+ (libraries bici_domain bici_storage unix))
 
 (test
  (name test_app)

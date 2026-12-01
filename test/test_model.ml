@@ -169,6 +169,22 @@ let expect_file_error prefix action =
   | Error message -> failwith ("wrong file error: " ^ message)
   | Ok _ -> failwith ("expected file error: " ^ prefix);;
 
+(* A failed save keeps the old files and removes its temporary files. *)
+check (save_program_data saved_data = Ok ()) "prepare the saved files";;
+let saved_customers = read_file "Customers.txt";;
+let saved_operations = read_file "Operations.txt";;
+let unsaved_data = make_program_data [second_customer] [sale] in
+let original_mode = (Unix.stat ".").Unix.st_perm in
+Unix.chmod "." 0o555;
+Fun.protect ~finally:(fun () -> Unix.chmod "." original_mode) (fun () ->
+  match save_program_data unsaved_data with
+  | Ok () -> failwith "expected the save to fail in an unwritable directory"
+  | Error _ -> ());;
+check (read_file "Customers.txt" = saved_customers) "a failed save keeps the old customers file";;
+check (read_file "Operations.txt" = saved_operations) "a failed save keeps the old operations file";;
+check (not (Sys.file_exists "Customers.txt.tmp")) "a failed save removes the customers temporary file";;
+check (not (Sys.file_exists "Operations.txt.tmp")) "a failed save removes the operations temporary file";;
+
 let valid_customer_line = string_of_customer first_customer ^ "\n";;
 let valid_operation_line = string_of_operation sale ^ "\n";;
 let invalid_customer_lines = valid_customer_line ^ "0$%$Ana$%$Lopez$%$30$%$Main St$%$123456789$%$0$%$0$%$0\n";;
