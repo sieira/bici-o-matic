@@ -3,12 +3,19 @@ open Ui;;
 open App;;
 open Graphics;;
 
-open_graph " 1100x500";;
-set_text_size 6;;
-let initial_data =
+(* The geometry of the window. *)
+let window_width = 1100;;
+let window_height = 500;;
+let text_size = 6;;
+
+(* Load the data, then start the interface. A load error reports on
+	stderr with the program name and ends with status 1. *)
+let _ =
 	match load_program_data () with
-	| Ok data -> data
+	| Ok data ->
+		open_graph (" " ^ string_of_int window_width ^ "x" ^ string_of_int window_height);
+		set_text_size text_size;
+		run_menu (main_menu save_program_data Clock.today (),data)
 	| Error message ->
-		print_endline message;
+		prerr_endline ("bici-o-matic: " ^ message);
 		exit 1;;
-run_menu(main_menu save_program_data Clock.today (),initial_data);;
