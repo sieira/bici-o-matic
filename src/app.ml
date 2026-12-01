@@ -26,8 +26,10 @@ let rec run_entity_grid save build_grid confirm delete data =
 		if(run_dialog(confirm selected)=affirmative_key) then
 			(match apply_and_save save (fun data -> Ok (delete (data,selected))) data with
 			| Ok data' -> run_entity_grid save build_grid confirm delete data'
+			(* The message already carries the "could not save: " prefix
+				from apply_and_save. *)
 			| Error message ->
-				ignore (run_dialog ("could not save: "^message,"Nothing was changed"));
+				ignore (run_dialog (message,"Nothing was changed"));
 				run_entity_grid save build_grid confirm delete data)
 		else run_entity_grid save build_grid confirm delete data
 	| Selected code -> (data,Some code)
