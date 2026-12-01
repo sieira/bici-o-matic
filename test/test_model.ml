@@ -198,6 +198,11 @@ expect_file_error "duplicate-customers.txt:2:" (fun () -> load_data ("duplicate-
 write_file "duplicate-operations.txt" (valid_operation_line ^ valid_operation_line);;
 expect_file_error "duplicate-operations.txt:2:" (fun () -> load_data ("bad-operations-customers.txt","duplicate-operations.txt"));;
 
+write_file "crlf-customers.txt" (string_of_customer first_customer ^ "\r\n");;
+write_file "crlf-operations.txt" "";;
+check (load_data ("crlf-customers.txt","crlf-operations.txt") = Ok (make_program_data [first_customer] []))
+  "load files with CRLF line endings";;
+
 check (load_data ("missing-new-customers.txt","missing-new-operations.txt") = Ok (make_program_data [] [])) "empty new installation";;
 expect_file_error "missing-existing-operations.txt:" (fun () -> load_data ("bad-operations-customers.txt","missing-existing-operations.txt"));;
 

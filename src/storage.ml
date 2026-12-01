@@ -99,6 +99,12 @@ let read_records path parse validate =
 			let rec read line previous =
 				match input_line channel with
 				| text ->
+					(* Editors on Windows save CRLF line endings; the carriage
+						return must not reach the last field. *)
+					let text =
+						if String.ends_with ~suffix:"\r" text
+						then String.sub text 0 (String.length text - 1)
+						else text in
 					let record =
 						let* parsed = parse text in
 						let* () = validate previous parsed in
