@@ -225,5 +225,47 @@ expect_file_error "missing-existing-operations.txt:" (fun () -> load_data ("bad-
 rejects (fun () -> add_operation (make_program_data [first_customer] [sale],sale)) "operation code already exists";;
 rejects (fun () -> add_operation (make_program_data [first_customer] [],unok (make_operation (2,99,Rental (3,25.0),date 27 11 2026)))) "operation customer does not exist";;
 
+(* A deterministic generator without dependencies: the round trips of
+	generated records must be exact. *)
+let next_seed seed = (seed * 1103515245 + 12345) land 0x7FFFFFFF;;
+
+let generated_word seed length =
+	let rec letters index seed acc =
+		if index = length then String.concat "" (List.rev acc)
+		else
+			let seed = next_seed seed in
+			letters (index + 1) seed
+				(String.make 1 (Char.chr (97 + seed mod 26)) :: acc)
+	in
+	letters 0 seed [];;
+
+let generated_customer seed code =
+	unok (make_customer (code,generated_word seed 5,generated_word (seed + 1) 6,
+		seed mod 100,generated_word (seed + 2) 8,
+		string_of_int (100000000 + seed mod 899999999)));;
+
+let generated_operation seed code customer_code =
+	let quantity = seed mod 30 + 1 in
+	let amount = float_of_int (seed mod 400) /. 4.0 in
+	let kind = match seed mod 3 with
+		| 0 -> Rental (quantity,amount)
+		| 1 -> Sale (quantity,amount)
+		| _ -> Repair (quantity,amount) in
+	let day = unok (make_date (seed mod 28 + 1,seed mod 12 + 1,2000 + seed mod 30)) in
+	unok (make_operation (code,customer_code,kind,day));;
+
+let property_seed = ref 42;;
+for _ = 1 to 100 do
+	property_seed := next_seed !property_seed;
+	let customer = generated_customer !property_seed (!property_seed mod 1000 + 1) in
+	check (customer_of_string (string_of_customer customer) = Ok customer)
+		"generated customer round trip";
+	property_seed := next_seed !property_seed;
+	let operation = generated_operation !property_seed
+		(!property_seed mod 1000 + 1) (!property_seed mod 100 + 1) in
+	check (operation_of_string (string_of_operation operation) = Ok operation)
+		"generated operation round trip"
+done;;
+
 print_endline "OCaml domain and storage tests passed";;
 flush stdout;;
