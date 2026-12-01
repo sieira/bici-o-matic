@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2.0
+      - name: Install system dependencies
+        run: sudo apt-get install -y libx11-dev
+      - name: Install OCaml dependencies
+        run: opam install -y dune graphics
+      - name: Lint, test, and build
+        run: make check DUNE="opam exec -- dune"

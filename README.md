@@ -1,5 +1,7 @@
 # Bici-O-Matic
 
+[![CI](https://github.com/sieira/bici-o-matic/actions/workflows/ci.yml/badge.svg)](https://github.com/sieira/bici-o-matic/actions/workflows/ci.yml)
+
 The application uses OCaml 5 and Dune. It needs the OCaml `graphics` package and an X server. On macOS, use XQuartz.
 
 ## Setup on this Mac
